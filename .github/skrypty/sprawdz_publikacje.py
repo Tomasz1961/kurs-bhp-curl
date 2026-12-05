@@ -10,6 +10,7 @@ W = r'(?:wersja-\d{4}-\d\d-\d\d/)?'
 D = re.compile(W + r'(?:(?:pelny|pracownik|pelny/aplikacja)/)?zapis\.json|\.nojekyll|index\.html|' + W
                + r'(?:pelny|pracownik|pelny/aplikacja)/index\.html|' + W + r'(?:pelny|pracownik)/sds/[A-Za-z0-9_.-]+\.bin|'
                + W + r'przypomnienia/[a-z_]+/index\.html|'   # 26.11.2026: strony przypomnień obszarów (jak W-07 w teście wydania)
+               + r'pelny/zapis/index\.html|'   # 1.12.2026 (TS W-812/W-813): strona „Zapis z miejsca”, kluczem /pelny/ (jak W-07)
                + r'pelny/aplikacja/[a-z_]+\.html\.bin')   # etap 2 (TS 26.11.2026): strony zarządzania BHP dla ramy, zaszyfrowane (jak W-07)
 JAWNA = re.compile(rb'(?i)<!doctype|<html|<body')   # znaczniki strony (≥ 5 znaków: w szyfrogramie przypadkiem praktycznie niemożliwe)
 ZASZ = re.compile(rb'const D=\{s:"[A-Za-z0-9+/=]+",i:"[A-Za-z0-9+/=]+",n:\d+,c:"[A-Za-z0-9+/=]+"\}')   # ładowacz szyfru AES-GCM
@@ -31,6 +32,8 @@ def sprawdz(kat):
                     zle.append(r + ': jawna strona udająca plik zaszyfrowany')
                 elif r.split('/')[-3:-2] == ['przypomnienia'] and not ZASZ.search(open(p, 'rb').read()):
                     zle.append(r + ': strona przypomnień bez szyfru')
+                elif r == 'pelny/zapis/index.html' and not ZASZ.search(open(p, 'rb').read()):
+                    zle.append(r + ': strona zapisu z miejsca bez szyfru')
     return zle
 
 
@@ -40,6 +43,8 @@ def negatywny():
         open(f'{dobry}/index.html', 'w').write('<html></html>'); open(f'{dobry}/pelny/sds/a.pdf.bin', 'wb').write(b'\x00' * 64)
         os.makedirs(f'{dobry}/przypomnienia/biurowa')
         open(f'{dobry}/przypomnienia/biurowa/index.html', 'w').write('<script>const D={s:"QQ==",i:"QQ==",n:600000,c:"QQ=="};</script>')
+        os.makedirs(f'{dobry}/pelny/zapis')
+        open(f'{dobry}/pelny/zapis/index.html', 'w').write('<script>const D={s:"QQ==",i:"QQ==",n:600000,c:"QQ=="};</script>')
         os.makedirs(f'{dobry}/pelny/aplikacja'); open(f'{dobry}/pelny/aplikacja/mapa.html.bin', 'wb').write(bytes(range(256)) * 4)
         open(f'{T}/jawna.pdf', 'wb').write(b'%PDF-1.4 jawna'); os.makedirs(f'{T}/poza/sds'); open(f'{T}/poza/sds/b.pdf', 'wb').write(b'%PDF-1.4')
         przypadki = {
@@ -48,6 +53,10 @@ def negatywny():
             'jawny PDF udający kartę zaszyfrowaną': lambda d: open(f'{d}/pelny/sds/y.pdf.bin', 'wb').write(b'%PDF-1.4'),
             'jawna strona przypomnień': lambda d: (os.makedirs(f'{d}/przypomnienia/biurowa'),
                                                    open(f'{d}/przypomnienia/biurowa/index.html', 'w').write('<p>jawna treść</p>')),
+            'jawna strona zapisu z miejsca': lambda d: (os.makedirs(f'{d}/pelny/zapis'),
+                                                   open(f'{d}/pelny/zapis/index.html', 'w').write('<p>Jan Kowalski</p>')),
+            'strona zapisu w wersji dla pracowników': lambda d: (os.makedirs(f'{d}/pracownik/zapis'),
+                                                   open(f'{d}/pracownik/zapis/index.html', 'w').write('<script>const D={s:"QQ==",i:"QQ==",n:600000,c:"QQ=="};</script>')),
             'jawna strona zarządzania BHP udająca plik zaszyfrowany': lambda d: (os.makedirs(f'{d}/pelny/aplikacja'),
                                                    open(f'{d}/pelny/aplikacja/mapa.html.bin', 'w').write('<!doctype html><body>jawna</body>')),
         }
