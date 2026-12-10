@@ -10,6 +10,7 @@ W = r'(?:wersja-\d{4}-\d\d-\d\d/)?'
 D = re.compile(W + r'(?:(?:pelny|pracownik|pelny/aplikacja)/)?zapis\.json|\.nojekyll|index\.html|' + W
                + r'(?:pelny|pracownik|pelny/aplikacja)/index\.html|' + W + r'(?:pelny|pracownik)/sds/[A-Za-z0-9_.-]+\.bin|'
                + W + r'przypomnienia/[a-z_]+/index\.html|'   # 26.11.2026: strony przypomnień obszarów (jak W-07 w teście wydania)
+               + r'pelny/dokumenty/index\.html|pelny/dokumenty/pdf/[0-9a-f]{16}\.bin|'   # 9.12.2026: strona „Dokumenty” kluczem /pelny/ i zaszyfrowane PDF (jak W-07)
                + r'pelny/zapis/index\.html|'   # 1.12.2026 (TS W-812/W-813): strona „Zapis z miejsca”, kluczem /pelny/ (jak W-07)
                + r'pelny/aplikacja/[a-z_]+\.html\.bin')   # etap 2 (TS 26.11.2026): strony zarządzania BHP dla ramy, zaszyfrowane (jak W-07)
 JAWNA = re.compile(rb'(?i)<!doctype|<html|<body')   # znaczniki strony (≥ 5 znaków: w szyfrogramie przypadkiem praktycznie niemożliwe)
